@@ -77,10 +77,15 @@ def eml_to_mbox(eml_directory, mbox_file):
                 new_filename = f"{subject}.eml"
                 new_eml_path = os.path.join(eml_directory, new_filename)
 
-                # Rename the EML file
-                os.rename(eml_path, new_eml_path)
-                renamed_files_count += 1
-                logging.info(f"Renamed file: {filename} to {new_filename}")
+                # The target may be another message still waiting to be read.
+                if not os.path.lexists(new_eml_path):
+                    try:
+                        os.rename(eml_path, new_eml_path)
+                    except OSError as error:
+                        logging.warning("Keeping original filename %s: %s", filename, error)
+                    else:
+                        renamed_files_count += 1
+                        logging.info(f"Renamed file: {filename} to {new_filename}")
 
             # Add the message to the MBOX
             mbox.add(msg)
