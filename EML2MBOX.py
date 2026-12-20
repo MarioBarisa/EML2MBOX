@@ -33,14 +33,6 @@ def print_progress_bar(iteration, total, length=50):
     sys.stdout.flush()
 
 def eml_to_mbox(eml_directory, mbox_file):
-    # Create the directory for the MBOX file if it doesn't exist
-    mbox_dir = os.path.dirname(mbox_file)
-    if not os.path.exists(mbox_dir):
-        os.makedirs(mbox_dir)
-
-    # Create a new MBOX file
-    mbox = mailbox.mbox(mbox_file)
-
     # Get the list of EML files
     eml_files = [f for f in os.listdir(eml_directory) if f.lower().endswith('.eml')]
     total_files = len(eml_files)
@@ -57,6 +49,12 @@ def eml_to_mbox(eml_directory, mbox_file):
     if confirmation.lower() != 'y':
         print("Operation cancelled.")
         return
+
+    # A bare filename already refers to the current directory.
+    mbox_dir = os.path.dirname(mbox_file)
+    if mbox_dir:
+        os.makedirs(mbox_dir, exist_ok=True)
+    mbox = mailbox.mbox(mbox_file)
 
     renamed_files_count = 0
 

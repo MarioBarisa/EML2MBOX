@@ -1,4 +1,5 @@
 import mailbox
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,34 @@ from EML2MBOX import eml_to_mbox
 
 
 class ConversionTest(unittest.TestCase):
+    def test_output_filename_in_current_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'input.eml').write_bytes(b'Subject: Example\n\nBody\n')
+            previous = os.getcwd()
+            try:
+                os.chdir(root)
+                with patch('builtins.input', return_value='y'):
+                    eml_to_mbox('.', 'output.mbox')
+            finally:
+                os.chdir(previous)
+            box = mailbox.mbox(str(root / 'output.mbox'), create=False)
+            try:
+                self.assertEqual([msg['Subject'] for msg in box], ['Example'])
+            finally:
+                box.close()
+
+    def test_no_output_before_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / 'new' / 'output.mbox'
+            eml_to_mbox(str(root), str(archive))
+            self.assertFalse(archive.parent.exists())
+            (root / 'input.eml').write_bytes(b'Subject: Example\n\nBody\n')
+            with patch('builtins.input', return_value='n'):
+                eml_to_mbox(str(root), str(archive))
+            self.assertFalse(archive.parent.exists())
+
     def test_unique_subject_still_renames(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -15,7 +44,8 @@ class ConversionTest(unittest.TestCase):
             data = b'Subject: Unique\n\nBody\n'
             source.write_bytes(data)
             with patch('builtins.input', return_value='y'):
-                eml_to_mbox(str(root), str(root / 'out.mbox'))
+                eml_to_mbox(str(root), str(root / 'nested' / 'out.mbox'))
+            self.assertTrue((root / 'nested' / 'out.mbox').is_file())
             self.assertFalse(source.exists())
             self.assertEqual((root / 'Unique.eml').read_bytes(), data)
 
