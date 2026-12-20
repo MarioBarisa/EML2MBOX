@@ -24,9 +24,9 @@ class ConversionTest(unittest.TestCase):
             root = Path(tmp)
             archive = root / 'output.mbox'
             sources = {}
-            for name in ('first', 'second', 'Shared'):
-                data = f'Subject: Shared\nMessage-ID: <{name}@example.org>\n\n{name}\n'.encode()
-                path = root / (name + '.eml')
+            for name in ('first.eml', 'second.EML', 'third.EmL', 'Shared.eml'):
+                data = f'Subject: Shared\nMessage-ID: <{Path(name).stem}@example.org>\n\n{name}\n'.encode()
+                path = root / name
                 path.write_bytes(data)
                 sources[path] = data
 

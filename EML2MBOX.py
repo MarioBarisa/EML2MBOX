@@ -42,7 +42,7 @@ def eml_to_mbox(eml_directory, mbox_file):
     mbox = mailbox.mbox(mbox_file)
 
     # Get the list of EML files
-    eml_files = [f for f in os.listdir(eml_directory) if f.endswith('.eml')]
+    eml_files = [f for f in os.listdir(eml_directory) if f.lower().endswith('.eml')]
     total_files = len(eml_files)
 
     if total_files == 0:
