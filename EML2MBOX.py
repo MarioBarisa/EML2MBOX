@@ -34,11 +34,22 @@ def print_progress_bar(iteration, total, length=50):
 
 def eml_to_mbox(eml_directory, mbox_file):
     # Get the list of EML files
-    eml_files = [f for f in os.listdir(eml_directory) if f.lower().endswith('.eml')]
+    with os.scandir(eml_directory) as entries:
+        eml_files = [entry.name for entry in entries
+                     if entry.name.lower().endswith('.eml') and entry.is_file()]
     total_files = len(eml_files)
 
     if total_files == 0:
         print("No EML files found in the specified directory.")
+        return
+
+    # mailbox expands ~ and appends to existing files, including aliases.
+    mbox_file = os.path.abspath(os.path.expanduser(mbox_file))
+    if os.path.exists(mbox_file) and any(
+        os.path.samefile(mbox_file, os.path.join(eml_directory, name))
+        for name in eml_files
+    ):
+        print("The output MBOX file must be different from the input EML files.")
         return
 
     print("\nWARNING: This program will rename all EML filenames in the MBOX file based on the email header.")
@@ -50,10 +61,7 @@ def eml_to_mbox(eml_directory, mbox_file):
         print("Operation cancelled.")
         return
 
-    # A bare filename already refers to the current directory.
-    mbox_dir = os.path.dirname(mbox_file)
-    if mbox_dir:
-        os.makedirs(mbox_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(mbox_file), exist_ok=True)
     mbox = mailbox.mbox(mbox_file)
 
     renamed_files_count = 0

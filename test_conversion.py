@@ -37,6 +37,42 @@ class ConversionTest(unittest.TestCase):
                 eml_to_mbox(str(root), str(archive))
             self.assertFalse(archive.parent.exists())
 
+    def test_output_must_not_be_an_input_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'input.EML'
+            data = b'Subject: Example\n\nBody\n'
+            source.write_bytes(data)
+            with patch('builtins.input', return_value='y'):
+                eml_to_mbox(str(root), str(source))
+            self.assertEqual(list(root.iterdir()), [source])
+            self.assertEqual(source.read_bytes(), data)
+
+    def test_output_alias_does_not_append_to_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'input.eml'
+            data = b'Subject: Example\n\nBody\n'
+            source.write_bytes(data)
+            archive = root / 'output.mbox'
+            try:
+                os.link(source, archive)
+            except OSError as error:
+                self.skipTest(str(error))
+            with patch('builtins.input', return_value='y'):
+                eml_to_mbox(str(root), str(archive))
+            self.assertEqual(source.read_bytes(), data)
+            self.assertEqual(archive.read_bytes(), data)
+
+    def test_directory_with_eml_suffix_is_not_a_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'folder.eml').mkdir()
+            archive = root / 'output.mbox'
+            with patch('builtins.input', return_value='y'):
+                eml_to_mbox(str(root), str(archive))
+            self.assertFalse(archive.exists())
+
     def test_unique_subject_still_renames(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
