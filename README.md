@@ -34,12 +34,12 @@
 
 3. **Prepare Your EML Files**:
    Gather all the EML files you want to convert and place them in a single directory.
-   Make sure the directory path does not contain any special characters or spaces that could cause issues.
+   The converter reads files in this directory only. If a subject-based filename is already taken, the message keeps its original filename.
 
 4. **Run the Program**:
    Execute the program by running the following command:
    ```bash
-   python eml_to_mbox.py
+   python EML2MBOX.py
    ```
 
 5. **Input Directory**:
@@ -48,11 +48,11 @@
 
 6. **Output File Path**:
    Next, enter the desired output path for the MBOX file.
-   Example: `/path/to/output.mbox` (do not include quotes).
+   Enter a filename such as `output.mbox` for the current directory or a path such as `/path/to/output.mbox` without quotes. Existing archives are appended to. Choose a file separate from the input messages.
 
 7. **Confirm Your Choices**:
    The program will display a warning message indicating that it will rename EML files based on the email subject header.
-   Type `y` and press Enter to confirm that you understand the implications of this action.
+   Type `y` and press Enter to confirm. Any other response cancels without creating the archive or its parent directories.
 
 8. **Monitor the Conversion Process**:
    The program will display a progress bar as it processes each EML file.
